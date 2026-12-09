@@ -187,7 +187,9 @@ function render() {
     done: "Finished chores will show up here.",
   };
   empty.hidden = visible.length > 0;
-  empty.textContent = emptyMessages[currentFilter];
+  empty.textContent = currentCategory && categoryChores.length === 0
+    ? `No chores in ${currentCategory} yet. Add one above.`
+    : emptyMessages[currentFilter];
   list.replaceChildren();
 
   for (const chore of visible) {
@@ -221,6 +223,12 @@ function render() {
       details.append(deadline);
     }
     details.append(text);
+    if (category && !currentCategory) {
+      const categoryLabel = document.createElement("span");
+      categoryLabel.className = "chore-category-label";
+      categoryLabel.textContent = category.name;
+      details.append(categoryLabel);
+    }
     label.append(tick, details);
 
     const actions = document.createElement("div");

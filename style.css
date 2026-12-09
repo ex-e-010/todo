@@ -1,12 +1,12 @@
 :root {
   color-scheme: light;
-  --background: #F4FAF6;
+  --background: #FFF8F1;
   --surface: #FFFFFF;
-  --text: #15281D;
-  --muted: #4F6357;
-  --accent: #1F8A4C;
+  --text: #2A1E14;
+  --muted: #6B5A4B;
+  --accent: #C2551B;
   --accent-text: #FFFFFF;
-  --done: #889A8F;
+  --done: #A39283;
   --button-fill: color-mix(in srgb, var(--accent) 88%, var(--text));
 }
 
@@ -17,7 +17,7 @@
     --surface: #1C2129;
     --text: #EEF1F5;
     --muted: #A3ADBA;
-    --accent: #419C67;
+    --accent: #CB6F3D;
     --accent-text: #12151A;
     --done: #7D8794;
     --button-fill: var(--accent);
@@ -42,15 +42,28 @@ main {
   padding: 24px 16px;
   background: var(--surface);
   border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
 }
 
 h1 {
   margin: 0 0 24px;
   font-size: 28px;
+  font-weight: 850;
+  letter-spacing: -0.035em;
   line-height: 1.2;
 }
 
-button, input {
+h1::after {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 12px;
+  background: var(--accent);
+}
+
+button, input, select {
   font: inherit;
 }
 
@@ -273,6 +286,11 @@ button[type="submit"], button[aria-pressed="true"] {
   color: var(--muted);
   font-size: 14px;
   font-weight: 600;
+}
+
+.chore-category-label {
+  display: block;
+  font-size: 14px;
 }
 
 #remaining, #empty, #memory-message {
