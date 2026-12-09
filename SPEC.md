@@ -26,3 +26,20 @@
 - [ ] Tasks are still there after a reload.
 
 ## Not now
+
+## Change requests
+
+### 2026-12-09 · Urgent chores
+
+- Who: Mum.
+- What: Mark a chore as urgent.
+- Why: Urgent and regular chores are mixed together.
+- When: In the morning, when Mum checks what to do first.
+- Where: On her phone.
+- How: A button next to Delete marks a chore as urgent. Urgent chores get a bold banner and appear at the top of the list.
+
+#### Done when
+
+- [ ] Mum can mark a chore as urgent using a button next to Delete.
+- [ ] Urgent chores have a bold banner.
+- [ ] Urgent chores appear above regular chores.
