@@ -58,3 +58,18 @@
 - [ ] When adding a chore, Mum can choose a due date from a calendar and a due time from a clock.
 - [ ] The chosen date and time appear above the chore name in its box.
 - [ ] The chosen date and time are still there after a reload.
+
+### 2026-12-09 · Chore order
+
+- Who: Mum.
+- What: Show chores in order by due date and time, with urgent chores first.
+- Why: Mum can quickly see which chores to do first.
+- When: In the morning, when Mum checks her list.
+- Where: On her phone.
+- How: Urgent chores stay at the top. Below them, regular chores due sooner appear above those due later. For chores due on the same day, the earlier time comes first.
+
+#### Done when
+
+- [ ] Urgent chores appear above regular chores.
+- [ ] Among regular chores, those due sooner appear above those due later.
+- [ ] When two regular chores are due on the same day, the one due earlier in the day appears first.
