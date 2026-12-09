@@ -126,8 +126,29 @@ ul {
 }
 
 li {
+  flex-wrap: wrap;
   padding: 8px 0;
   border-top: 1px solid color-mix(in srgb, var(--muted) 35%, var(--surface));
+}
+
+.urgent-banner {
+  flex-basis: 100%;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--button-fill);
+  color: var(--accent-text);
+}
+
+.chore-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@media (max-width: 440px) {
+  li label {
+    flex-basis: 100%;
+  }
 }
 
 li:has(input:not(:checked)) {

@@ -51,7 +51,7 @@ function render() {
   }
   const visible = chores.filter((chore) =>
     currentFilter === "all" || chore.done === (currentFilter === "done")
-  );
+  ).sort((first, second) => Number(second.urgent === true) - Number(first.urgent === true));
   const emptyMessages = {
     all: "No chores yet. Add your first one above.",
     active: "",
@@ -63,6 +63,12 @@ function render() {
 
   for (const chore of visible) {
     const item = document.createElement("li");
+    if (chore.urgent === true) {
+      const banner = document.createElement("strong");
+      banner.className = "urgent-banner";
+      banner.textContent = "Urgent";
+      item.append(banner);
+    }
     const label = document.createElement("label");
     const tick = document.createElement("input");
     tick.type = "checkbox";
@@ -71,11 +77,21 @@ function render() {
     text.textContent = chore.text;
     label.append(tick, text);
 
+    const actions = document.createElement("div");
+    actions.className = "chore-actions";
+    const urgent = document.createElement("button");
+    urgent.type = "button";
+    urgent.className = "urgent-toggle";
+    urgent.textContent = "Urgent";
+    urgent.setAttribute("aria-label", `Urgent: ${chore.text}`);
+    urgent.setAttribute("aria-pressed", String(chore.urgent === true));
+
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "Delete";
     remove.setAttribute("aria-label", `Delete ${chore.text}`);
-    item.append(label, remove);
+    actions.append(urgent, remove);
+    item.append(label, actions);
     list.append(item);
 
     tick.addEventListener("change", () => {
@@ -84,6 +100,12 @@ function render() {
       const position = visible.indexOf(chore);
       render();
       focusChoreControl(position, "input");
+    });
+    urgent.addEventListener("click", () => {
+      chore.urgent = chore.urgent !== true;
+      saveChores();
+      const updated = render();
+      focusChoreControl(updated.indexOf(chore), ".urgent-toggle");
     });
     remove.addEventListener("click", () => {
       const index = chores.indexOf(chore);
@@ -95,6 +117,7 @@ function render() {
       undoButton.focus();
     });
   }
+  return visible;
 }
 
 function focusChoreControl(position, selector) {
@@ -109,8 +132,8 @@ undoButton.addEventListener("click", () => {
   lastDeletion = null;
   undoNotice.hidden = true;
   saveChores();
-  selectFilter("all");
-  focusChoreControl(index, "input");
+  const visible = selectFilter("all");
+  focusChoreControl(visible.indexOf(chore), "input");
 });
 
 function selectFilter(filter) {
@@ -118,7 +141,7 @@ function selectFilter(filter) {
   for (const button of filters.querySelectorAll("button")) {
     button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
   }
-  render();
+  return render();
 }
 
 form.addEventListener("submit", (event) => {
