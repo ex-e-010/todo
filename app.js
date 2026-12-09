@@ -4,6 +4,8 @@ const filters = document.querySelector("#filters");
 const remaining = document.querySelector("#remaining");
 const empty = document.querySelector("#empty");
 const list = document.querySelector("#chores");
+const undoNotice = document.querySelector("#undo-delete");
+const undoButton = document.querySelector("#undo");
 const memoryMessage = document.querySelector("#memory-message");
 
 // Memory
@@ -38,18 +40,22 @@ function saveChores() {
 // Data
 const chores = loadChores();
 let currentFilter = "all";
+let lastDeletion = null;
 
 // Display
 function render() {
   const choresLeft = chores.filter((chore) => !chore.done).length;
-  remaining.textContent = choresLeft === 1 ? "1 chore left" : `${choresLeft} chores left`;
+  remaining.textContent = "All caught up!";
+  if (choresLeft > 0) {
+    remaining.textContent = choresLeft === 1 ? "1 chore left" : `${choresLeft} chores left`;
+  }
   const visible = chores.filter((chore) =>
     currentFilter === "all" || chore.done === (currentFilter === "done")
   );
   const emptyMessages = {
-    all: "No chores yet.",
-    active: "No active chores.",
-    done: "No done chores yet.",
+    all: "No chores yet. Add your first one above.",
+    active: "",
+    done: "Finished chores will show up here.",
   };
   empty.hidden = visible.length > 0;
   empty.textContent = emptyMessages[currentFilter];
@@ -80,11 +86,13 @@ function render() {
       focusChoreControl(position, "input");
     });
     remove.addEventListener("click", () => {
-      const position = visible.indexOf(chore);
-      chores.splice(chores.indexOf(chore), 1);
+      const index = chores.indexOf(chore);
+      lastDeletion = { chore, index };
+      chores.splice(index, 1);
       saveChores();
       render();
-      focusChoreControl(position, "button");
+      undoNotice.hidden = false;
+      undoButton.focus();
     });
   }
 }
@@ -95,6 +103,16 @@ function focusChoreControl(position, selector) {
 }
 
 // Actions
+undoButton.addEventListener("click", () => {
+  const { chore, index } = lastDeletion;
+  chores.splice(index, 0, chore);
+  lastDeletion = null;
+  undoNotice.hidden = true;
+  saveChores();
+  selectFilter("all");
+  focusChoreControl(index, "input");
+});
+
 function selectFilter(filter) {
   currentFilter = filter;
   for (const button of filters.querySelectorAll("button")) {
