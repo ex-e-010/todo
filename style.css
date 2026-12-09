@@ -54,7 +54,7 @@ button, input {
   font: inherit;
 }
 
-button, #chore {
+button, #chore, #deadline, .clock-fields input, .clock-fields select {
   min-width: 44px;
   min-height: 44px;
   padding: 8px 16px;
@@ -101,6 +101,110 @@ button[type="submit"], button[aria-pressed="true"] {
 
 #chore {
   min-height: 48px;
+}
+
+.deadline-field {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+#deadline {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+}
+
+#next-time, #time-step {
+  margin-top: 16px;
+}
+
+.clock-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.clock-fields label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.clock-fields input, .clock-fields select {
+  width: 80px;
+  padding-inline: 8px;
+  text-align: center;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.clock-fields input {
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+#clock-dial {
+  position: relative;
+  width: min(100%, 264px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+#clock-dial button {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+#clock-dial button[aria-pressed="true"] {
+  background: var(--button-fill);
+}
+
+#clock-hand {
+  position: absolute;
+  left: calc(50% - 1px);
+  bottom: 50%;
+  width: 2px;
+  height: 39%;
+  background: var(--accent);
+  transform: rotate(var(--hand-angle, 0deg));
+  transform-origin: bottom;
+  pointer-events: none;
+}
+
+#clock-dial::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 3px);
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+#time-error:empty {
+  display: none;
+}
+
+#time-step button[type="submit"] {
+  margin-top: 16px;
+}
+
+.chore-deadline {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 #remaining, #empty, #memory-message {
@@ -172,7 +276,7 @@ li input {
   cursor: pointer;
 }
 
-li input:checked + span {
+li input:checked + span .chore-name {
   color: color-mix(in srgb, var(--done) 50%, var(--text));
   text-decoration: line-through;
 }

@@ -1,5 +1,17 @@
 const form = document.querySelector("#add-chore");
 const choreInput = document.querySelector("#chore");
+const deadlineInput = document.querySelector("#deadline");
+const dateStep = document.querySelector("#date-step");
+const timeStep = document.querySelector("#time-step");
+const nextTime = document.querySelector("#next-time");
+const backDate = document.querySelector("#back-date");
+const hourInput = document.querySelector("#due-hour");
+const minuteInput = document.querySelector("#due-minute");
+const periodInput = document.querySelector("#due-period");
+const dial = document.querySelector("#clock-dial");
+const hand = document.querySelector("#clock-hand");
+const timeError = document.querySelector("#time-error");
+const addButton = document.querySelector("#add-button");
 const filters = document.querySelector("#filters");
 const remaining = document.querySelector("#remaining");
 const empty = document.querySelector("#empty");
@@ -43,6 +55,41 @@ let currentFilter = "all";
 let lastDeletion = null;
 
 // Display
+const deadlineFormat = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
+
+const clockNumbers = [];
+let clockUnit = "hour";
+const twoDigits = (value) => String(value).padStart(2, "0");
+
+function updateClock() {
+  const choosingHour = clockUnit === "hour";
+  const field = choosingHour ? hourInput : minuteInput;
+  const value = Number(field.value);
+  const valid = /^\d{1,2}$/.test(field.value) &&
+    (choosingHour ? value >= 1 && value <= 12 : value <= 59);
+  dial.setAttribute("aria-label", choosingHour ? "Choose an hour" : "Choose minutes");
+  hand.hidden = !valid;
+  hand.style.setProperty("--hand-angle", `${value * (choosingHour ? 30 : 6)}deg`);
+  clockNumbers.forEach((button, index) => {
+    const number = choosingHour ? index || 12 : index * 5;
+    button.textContent = choosingHour ? String(number) : twoDigits(number);
+    button.value = number;
+    button.setAttribute("aria-pressed", String(valid && value === number));
+  });
+}
+
+function showTimeStep(showTime) {
+  dateStep.hidden = showTime;
+  timeStep.hidden = !showTime;
+  nextTime.hidden = !deadlineInput.value;
+  addButton.hidden = Boolean(deadlineInput.value);
+  timeError.textContent = "";
+}
+
 function render() {
   const choresLeft = chores.filter((chore) => !chore.done).length;
   remaining.textContent = "All caught up!";
@@ -74,8 +121,22 @@ function render() {
     tick.type = "checkbox";
     tick.checked = chore.done;
     const text = document.createElement("span");
+    text.className = "chore-name";
     text.textContent = chore.text;
-    label.append(tick, text);
+    const details = document.createElement("span");
+    if (typeof chore.deadline === "string") {
+      // Preserve the calendar date and time Mum picked, even if the device changes time zones.
+      const date = new Date(chore.deadline + "Z");
+      if (Number.isFinite(date.getTime())) {
+        const deadline = document.createElement("time");
+        deadline.className = "chore-deadline";
+        deadline.dateTime = chore.deadline;
+        deadline.textContent = `Due ${deadlineFormat.format(date)}`;
+        details.append(deadline);
+      }
+    }
+    details.append(text);
+    label.append(tick, details);
 
     const actions = document.createElement("div");
     actions.className = "chore-actions";
@@ -126,6 +187,50 @@ function focusChoreControl(position, selector) {
 }
 
 // Actions
+for (let index = 0; index < 12; index += 1) {
+  const angle = index * Math.PI / 6;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.style.left = `${50 + 39 * Math.sin(angle)}%`;
+  button.style.top = `${50 - 39 * Math.cos(angle)}%`;
+  button.addEventListener("click", () => {
+    if (clockUnit === "hour") {
+      hourInput.value = twoDigits(button.value);
+      clockUnit = "minute";
+      minuteInput.focus();
+    } else {
+      minuteInput.value = twoDigits(button.value);
+    }
+    timeError.textContent = "";
+    updateClock();
+  });
+  clockNumbers.push(button);
+  dial.append(button);
+}
+
+for (const [field, unit] of [[hourInput, "hour"], [minuteInput, "minute"]]) {
+  field.addEventListener("focus", () => {
+    clockUnit = unit;
+    updateClock();
+  });
+  field.addEventListener("input", () => {
+    timeError.textContent = "";
+    updateClock();
+  });
+}
+
+deadlineInput.addEventListener("input", () => showTimeStep(false));
+nextTime.addEventListener("click", () => {
+  showTimeStep(true);
+  clockUnit = "hour";
+  updateClock();
+  backDate.focus();
+});
+backDate.addEventListener("click", () => {
+  showTimeStep(false);
+  deadlineInput.focus();
+});
+
 undoButton.addEventListener("click", () => {
   const { chore, index } = lastDeletion;
   chores.splice(index, 0, chore);
@@ -152,9 +257,35 @@ form.addEventListener("submit", (event) => {
     choreInput.reportValidity();
     return;
   }
-  chores.push({ text, done: false });
+  const chore = { text, done: false };
+  if (deadlineInput.value) {
+    if (timeStep.hidden) {
+      nextTime.click();
+      return;
+    }
+    const hour = Number(hourInput.value);
+    const minute = Number(minuteInput.value);
+    if (!/^\d{1,2}$/.test(hourInput.value) || hour < 1 || hour > 12) {
+      timeError.textContent = "Choose an hour from 1 to 12.";
+      hourInput.focus();
+      return;
+    }
+    if (!/^\d{1,2}$/.test(minuteInput.value) || minute > 59) {
+      timeError.textContent = "Choose minutes from 00 to 59.";
+      minuteInput.focus();
+      return;
+    }
+    const hour24 = hour % 12 + (periodInput.value === "PM" ? 12 : 0);
+    chore.deadline = `${deadlineInput.value}T${twoDigits(hour24)}:${twoDigits(minute)}`;
+  }
+  chores.push(chore);
   saveChores();
   choreInput.value = "";
+  deadlineInput.value = "";
+  hourInput.value = "08";
+  minuteInput.value = "00";
+  periodInput.value = "AM";
+  showTimeStep(false);
   selectFilter(currentFilter === "done" ? "all" : currentFilter);
   choreInput.focus();
 });
@@ -166,4 +297,5 @@ filters.addEventListener("click", (event) => {
   }
 });
 
+showTimeStep(false);
 render();
