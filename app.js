@@ -54,6 +54,23 @@ const chores = loadChores();
 let currentFilter = "all";
 let lastDeletion = null;
 
+function deadlineTimestamp(chore) {
+  // Read the saved date and time as written, regardless of the device’s time zone.
+  return typeof chore.deadline === "string" ? Date.parse(chore.deadline + "Z") : NaN;
+}
+
+function compareChores(first, second) {
+  const urgencyOrder = Number(second.urgent === true) - Number(first.urgent === true);
+  if (urgencyOrder !== 0 || first.urgent === true) {
+    return urgencyOrder;
+  }
+  const firstDue = deadlineTimestamp(first);
+  const secondDue = deadlineTimestamp(second);
+  const noDeadline = Number.MAX_SAFE_INTEGER;
+  return (Number.isFinite(firstDue) ? firstDue : noDeadline) -
+    (Number.isFinite(secondDue) ? secondDue : noDeadline);
+}
+
 // Display
 const deadlineFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
@@ -98,7 +115,7 @@ function render() {
   }
   const visible = chores.filter((chore) =>
     currentFilter === "all" || chore.done === (currentFilter === "done")
-  ).sort((first, second) => Number(second.urgent === true) - Number(first.urgent === true));
+  ).sort(compareChores);
   const emptyMessages = {
     all: "No chores yet. Add your first one above.",
     active: "",
@@ -124,16 +141,13 @@ function render() {
     text.className = "chore-name";
     text.textContent = chore.text;
     const details = document.createElement("span");
-    if (typeof chore.deadline === "string") {
-      // Preserve the calendar date and time Mum picked, even if the device changes time zones.
-      const date = new Date(chore.deadline + "Z");
-      if (Number.isFinite(date.getTime())) {
-        const deadline = document.createElement("time");
-        deadline.className = "chore-deadline";
-        deadline.dateTime = chore.deadline;
-        deadline.textContent = `Due ${deadlineFormat.format(date)}`;
-        details.append(deadline);
-      }
+    const due = deadlineTimestamp(chore);
+    if (Number.isFinite(due)) {
+      const deadline = document.createElement("time");
+      deadline.className = "chore-deadline";
+      deadline.dateTime = chore.deadline;
+      deadline.textContent = `Due ${deadlineFormat.format(due)}`;
+      details.append(deadline);
     }
     details.append(text);
     label.append(tick, details);
