@@ -43,3 +43,18 @@
 - [ ] Mum can mark a chore as urgent using a button next to Delete.
 - [ ] Urgent chores have a bold banner.
 - [ ] Urgent chores appear above regular chores.
+
+### 2026-12-09 · Chore due dates and times
+
+- Who: Mum.
+- What: Show the date and time each chore is due.
+- Why: Mum wants to finish chores by their deadlines.
+- When: In the morning, when Mum checks what she needs to do and by when.
+- Where: On her phone.
+- How: When Mum adds a chore, a calendar and a clock open so she can choose its due date and time. Both appear above the chore name in the chore box.
+
+#### Done when
+
+- [ ] When adding a chore, Mum can choose a due date from a calendar and a due time from a clock.
+- [ ] The chosen date and time appear above the chore name in its box.
+- [ ] The chosen date and time are still there after a reload.
