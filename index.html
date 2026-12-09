@@ -2,9 +2,30 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chores for Mum</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <h1>Chores for Mum</h1>
+  <main>
+    <h1>Chores for Mum</h1>
+    <form id="add-chore">
+      <label for="chore">New chore</label>
+      <div class="add-row">
+        <input id="chore" name="chore" required>
+        <button type="submit">Add</button>
+      </div>
+    </form>
+    <div id="filters" role="group" aria-label="Filter chores">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="active" aria-pressed="false">Active</button>
+      <button type="button" data-filter="done" aria-pressed="false">Done</button>
+    </div>
+    <p id="remaining" role="status"></p>
+    <p id="empty"></p>
+    <ul id="chores" aria-label="Chores"></ul>
+    <p id="memory-message" role="status"></p>
+  </main>
 </body>
 </html>

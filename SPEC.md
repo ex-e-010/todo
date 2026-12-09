@@ -10,14 +10,19 @@
 
 ## The 4 parts
 
-- Data: The chores Mum adds.
-- Display: Mum's list of chores.
-- Actions: Mum can add a chore.
+- Data: The chores on Mum's list and whether each is done. On the first visit, the list starts with the three chores above.
+- Display: Mum's list of chores, the filters, and the number of chores left.
+- Actions: Mum can add, tick, untick, delete, and filter chores.
 - Memory: The browser keeps the chores in localStorage under `todo-app`.
 
 ## Done when
 
+- [ ] Wash dishes, Do laundry, and Go shopping appear on the first visit.
 - [ ] Mum can add a chore and see it in the list.
+- [ ] Mum can tick a chore when it is done and untick it if it still needs doing.
+- [ ] Mum can delete a chore from the list.
+- [ ] All shows every chore, Active shows unticked chores, and Done shows ticked chores.
+- [ ] The counter shows how many unticked chores are left, even when the list is filtered.
 - [ ] Tasks are still there after a reload.
 
 ## Not now
