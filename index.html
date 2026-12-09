@@ -10,12 +10,28 @@
 <body>
   <main>
     <h1>Todo for Mum</h1>
+    <div class="category-bar">
+      <div id="categories" role="group" aria-label="Chore categories"></div>
+      <button id="add-category" type="button" aria-expanded="false" aria-controls="category-form">Add tab</button>
+    </div>
+    <form id="category-form" hidden>
+      <label>Tab name <input id="category-name" type="text" maxlength="30" required></label>
+      <label>Tab colour <input id="new-category-colour" type="color" value="#1f8a4c"></label>
+      <button type="submit">Create tab</button>
+      <p id="category-error" role="status"></p>
+    </form>
+    <label id="edit-category" hidden>
+      Change tab colour <input id="category-colour" type="color">
+    </label>
     <form id="add-chore">
       <label for="chore">New chore</label>
       <div class="add-row">
         <input id="chore" name="chore" enterkeyhint="done" required>
         <button id="add-button" type="submit">Add</button>
       </div>
+      <label id="chore-category-field" hidden>
+        Category <select id="chore-category"></select>
+      </label>
       <div id="date-step">
         <label class="deadline-field" for="deadline">
           Due date (optional)

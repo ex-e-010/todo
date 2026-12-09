@@ -54,7 +54,8 @@ button, input {
   font: inherit;
 }
 
-button, #chore, #deadline, .clock-fields input, .clock-fields select {
+button, #chore, #deadline, .clock-fields input, .clock-fields select,
+#category-form input, #category-colour, #chore-category {
   min-width: 44px;
   min-height: 44px;
   padding: 8px 16px;
@@ -62,6 +63,73 @@ button, #chore, #deadline, .clock-fields input, .clock-fields select {
   border-radius: 12px;
   background: var(--surface);
   color: var(--text);
+}
+
+.category-bar, #categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-bar {
+  margin-bottom: 16px;
+}
+
+#categories button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background: var(--tab-colour, var(--surface));
+  color: var(--tab-text, var(--text));
+}
+
+#categories button[aria-pressed="true"] {
+  outline: 2px solid var(--text);
+  outline-offset: -4px;
+  font-weight: 700;
+}
+
+#categories button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#category-form:not([hidden]), #edit-category:not([hidden]), #chore-category-field:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+#category-form label {
+  display: grid;
+  gap: 8px;
+}
+
+#category-name {
+  width: min(100%, 200px);
+}
+
+#category-form input[type="color"], #category-colour {
+  width: 52px;
+  padding: 4px;
+}
+
+#chore-category-field:not([hidden]) {
+  align-items: center;
+  margin: 16px 0 0;
+}
+
+#chore-category {
+  max-width: 100%;
+}
+
+#category-error {
+  margin: 0;
+}
+
+#category-error:empty {
+  display: none;
 }
 
 button {
@@ -279,4 +347,20 @@ li input {
 li input:checked + span .chore-name {
   color: color-mix(in srgb, var(--done) 50%, var(--text));
   text-decoration: line-through;
+}
+
+#chores .category-chore {
+  padding-inline: 8px;
+  border-radius: 12px;
+  background: var(--tab-colour);
+  color: var(--tab-text);
+}
+
+.category-chore .chore-deadline,
+.category-chore input:checked + span .chore-name {
+  color: inherit;
+}
+
+.category-chore :focus-visible {
+  outline-color: var(--tab-text);
 }

@@ -19,38 +19,58 @@ const list = document.querySelector("#chores");
 const undoNotice = document.querySelector("#undo-delete");
 const undoButton = document.querySelector("#undo");
 const memoryMessage = document.querySelector("#memory-message");
+const categoryList = document.querySelector("#categories");
+const addCategory = document.querySelector("#add-category");
+const categoryForm = document.querySelector("#category-form");
+const categoryName = document.querySelector("#category-name");
+const newCategoryColour = document.querySelector("#new-category-colour");
+const categoryError = document.querySelector("#category-error");
+const editCategory = document.querySelector("#edit-category");
+const categoryColour = document.querySelector("#category-colour");
+const choreCategoryField = document.querySelector("#chore-category-field");
+const choreCategory = document.querySelector("#chore-category");
 
 // Memory
-function loadChores() {
+function loadData() {
   try {
     const saved = localStorage.getItem("todo-app");
     if (saved === null) {
-      return ["Wash dishes", "Do laundry", "Go shopping"].map((text) => ({ text, done: false }));
+      const chores = ["Wash dishes", "Do laundry", "Go shopping"].map((text) => ({ text, done: false }));
+      return { chores, categories: [] };
     }
     const stored = JSON.parse(saved);
-    if (Array.isArray(stored) && stored.every((chore) =>
+    const chores = Array.isArray(stored) ? stored : stored?.chores;
+    const categories = Array.isArray(stored?.categories) ? stored.categories : [];
+    if (Array.isArray(chores) && chores.every((chore) =>
       chore && typeof chore.text === "string" && chore.text.trim() &&
       typeof chore.done === "boolean"
     )) {
-      return stored;
+      return {
+        chores,
+        categories: categories.filter((category) =>
+          typeof category?.name === "string" && category.name.trim() &&
+          /^#[\da-f]{6}$/i.test(category.colour)
+        ),
+      };
     }
   } catch {
     // An unreadable list starts empty.
   }
-  return [];
+  return { chores: [], categories: [] };
 }
 
-function saveChores() {
+function saveData() {
   try {
-    localStorage.setItem("todo-app", JSON.stringify(chores));
+    localStorage.setItem("todo-app", JSON.stringify({ chores, categories }));
     memoryMessage.textContent = "";
   } catch {
-    memoryMessage.textContent = "This browser couldn’t save your chores.";
+    memoryMessage.textContent = "This browser couldn’t save your chores or tabs.";
   }
 }
 
 // Data
-const chores = loadChores();
+const { chores, categories } = loadData();
+let currentCategory = "";
 let currentFilter = "all";
 let lastDeletion = null;
 
@@ -72,6 +92,48 @@ function compareChores(first, second) {
 }
 
 // Display
+function tabTextColour(colour) {
+  const channels = [1, 3, 5].map((offset) => {
+    const value = parseInt(colour.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+  return luminance > 0.179 ? "#000000" : "#ffffff";
+}
+
+function renderCategories() {
+  categoryList.replaceChildren();
+  choreCategory.replaceChildren(new Option("No category", ""));
+  for (const category of [{ name: "All chores", colour: "" }, ...categories]) {
+    const name = category.colour ? category.name : "";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = category.name;
+    button.setAttribute("aria-pressed", String(name === currentCategory));
+    if (category.colour) {
+      button.style.setProperty("--tab-colour", category.colour);
+      button.style.setProperty("--tab-text", tabTextColour(category.colour));
+      choreCategory.append(new Option(name, name));
+    }
+    button.addEventListener("click", () => selectCategory(name).focus());
+    categoryList.append(button);
+  }
+  choreCategoryField.hidden = categories.length === 0;
+  choreCategory.value = currentCategory;
+  const selected = categories.find((category) => category.name === currentCategory);
+  editCategory.hidden = !selected;
+  if (selected) {
+    categoryColour.value = selected.colour;
+  }
+}
+
+function selectCategory(name) {
+  currentCategory = name;
+  renderCategories();
+  render();
+  return categoryList.querySelector('[aria-pressed="true"]');
+}
+
 const deadlineFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
@@ -108,12 +170,15 @@ function showTimeStep(showTime) {
 }
 
 function render() {
-  const choresLeft = chores.filter((chore) => !chore.done).length;
+  const categoryChores = currentCategory
+    ? chores.filter((chore) => chore.category === currentCategory)
+    : chores;
+  const choresLeft = categoryChores.filter((chore) => !chore.done).length;
   remaining.textContent = "All caught up!";
   if (choresLeft > 0) {
     remaining.textContent = choresLeft === 1 ? "1 chore left" : `${choresLeft} chores left`;
   }
-  const visible = chores.filter((chore) =>
+  const visible = categoryChores.filter((chore) =>
     currentFilter === "all" || chore.done === (currentFilter === "done")
   ).sort(compareChores);
   const emptyMessages = {
@@ -127,6 +192,12 @@ function render() {
 
   for (const chore of visible) {
     const item = document.createElement("li");
+    const category = categories.find(({ name }) => name === chore.category);
+    if (category) {
+      item.className = "category-chore";
+      item.style.setProperty("--tab-colour", category.colour);
+      item.style.setProperty("--tab-text", tabTextColour(category.colour));
+    }
     if (chore.urgent === true) {
       const banner = document.createElement("strong");
       banner.className = "urgent-banner";
@@ -171,14 +242,14 @@ function render() {
 
     tick.addEventListener("change", () => {
       chore.done = tick.checked;
-      saveChores();
+      saveData();
       const position = visible.indexOf(chore);
       render();
       focusChoreControl(position, "input");
     });
     urgent.addEventListener("click", () => {
       chore.urgent = chore.urgent !== true;
-      saveChores();
+      saveData();
       const updated = render();
       focusChoreControl(updated.indexOf(chore), ".urgent-toggle");
     });
@@ -186,7 +257,7 @@ function render() {
       const index = chores.indexOf(chore);
       lastDeletion = { chore, index };
       chores.splice(index, 1);
-      saveChores();
+      saveData();
       render();
       undoNotice.hidden = false;
       undoButton.focus();
@@ -201,6 +272,40 @@ function focusChoreControl(position, selector) {
 }
 
 // Actions
+addCategory.addEventListener("click", () => {
+  categoryForm.hidden = !categoryForm.hidden;
+  addCategory.setAttribute("aria-expanded", String(!categoryForm.hidden));
+  if (!categoryForm.hidden) {
+    categoryName.focus();
+  }
+});
+
+categoryForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = categoryName.value.trim();
+  if (!name || ["All chores", ...categories.map((category) => category.name)]
+    .some((used) => used.toLowerCase() === name.toLowerCase())) {
+    categoryError.textContent = "Enter a new tab name.";
+    categoryName.focus();
+    return;
+  }
+  categories.push({ name, colour: newCategoryColour.value });
+  saveData();
+  categoryForm.reset();
+  categoryForm.hidden = true;
+  addCategory.setAttribute("aria-expanded", "false");
+  categoryError.textContent = "";
+  selectCategory(name).focus();
+});
+
+categoryColour.addEventListener("change", () => {
+  const selected = categories.find((category) => category.name === currentCategory);
+  selected.colour = categoryColour.value;
+  saveData();
+  renderCategories();
+  render();
+});
+
 for (let index = 0; index < 12; index += 1) {
   const angle = index * Math.PI / 6;
   const button = document.createElement("button");
@@ -250,7 +355,10 @@ undoButton.addEventListener("click", () => {
   chores.splice(index, 0, chore);
   lastDeletion = null;
   undoNotice.hidden = true;
-  saveChores();
+  saveData();
+  if (currentCategory && chore.category !== currentCategory) {
+    selectCategory("");
+  }
   const visible = selectFilter("all");
   focusChoreControl(visible.indexOf(chore), "input");
 });
@@ -272,6 +380,9 @@ form.addEventListener("submit", (event) => {
     return;
   }
   const chore = { text, done: false };
+  if (choreCategory.value) {
+    chore.category = choreCategory.value;
+  }
   if (deadlineInput.value) {
     if (timeStep.hidden) {
       nextTime.click();
@@ -293,13 +404,16 @@ form.addEventListener("submit", (event) => {
     chore.deadline = `${deadlineInput.value}T${twoDigits(hour24)}:${twoDigits(minute)}`;
   }
   chores.push(chore);
-  saveChores();
+  saveData();
   choreInput.value = "";
   deadlineInput.value = "";
   hourInput.value = "08";
   minuteInput.value = "00";
   periodInput.value = "AM";
   showTimeStep(false);
+  if (currentCategory && chore.category !== currentCategory) {
+    selectCategory(chore.category || "");
+  }
   selectFilter(currentFilter === "done" ? "all" : currentFilter);
   choreInput.focus();
 });
@@ -312,4 +426,5 @@ filters.addEventListener("click", (event) => {
 });
 
 showTimeStep(false);
+renderCategories();
 render();

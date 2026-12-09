@@ -73,3 +73,18 @@
 - [ ] Urgent chores appear above regular chores.
 - [ ] Among regular chores, those due sooner appear above those due later.
 - [ ] When two regular chores are due on the same day, the one due earlier in the day appears first.
+
+### 2026-12-09 · Chore category tabs
+
+- Who: Mum.
+- What: Group tasks by type. For example, English homework goes under School and buying milk goes under Shopping.
+- Why: Mum wants a neater list that makes it easier to find tasks by type.
+- When: When Mum checks her list.
+- Where: On her phone.
+- How: The main tab shows every chore. A button at the top lets Mum add and name a category tab. Mum can choose or change the colour of each category tab, and its button shows that colour. Tapping a category button shows that category's chores. Every tab uses the same layout, calendar, clock, and sorting rules.
+
+#### Done when
+
+- [ ] Mum can add and name a category tab and choose or change the colour shown on its button.
+- [ ] The main tab shows every chore. Tapping a category tab shows the chores in that category. In both views, chores with a category match their tab button colour.
+- [ ] Each tab uses the same layout, date and time picker, and sorting rules.
